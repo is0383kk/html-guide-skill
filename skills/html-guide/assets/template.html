@@ -51,6 +51,18 @@
         --zn-head-bg: #edf2f7;
         --card-border: rgba(92, 147, 187, 0.25);
 
+        /* ホバー時の薄い灰色背景（目次トグル・目次項目・無色タグ） */
+        --neutral-hover: #f1f5f9;
+
+        /* タグ・図の色分け（青は --accent / --nav-active-ink を共用） */
+        --tone-blue-bg: #e8f1fe;
+        --tone-green-bg: #e6f5ec;
+        --tone-green-ink: #115a36;
+        --tone-yellow-bg: #fbf5e0;
+        --tone-yellow-ink: #6e5600;
+        --tone-red-bg: #fdeeee;
+        --tone-red-ink: #a90000;
+
         /* メッセージ（情報・注意・警告） */
         --info-bg: #eaf5ff;
         --info-symbol: #3ea8ff;
@@ -59,7 +71,7 @@
         --alert-bg: #fff0f0;
         --alert-symbol: #ff6868;
 
-        /* コードブロック（github-dark 系） */
+        /* コードブロック（github-dark 系。ライト・ダーク共通） */
         --code-bg: #151e2c;
         --code-ink: #e1e4e8;
         --code-tab-bg: #323e52;
@@ -71,6 +83,72 @@
         --tok-add: #85e89d;
         --tok-del: #fdaeb7;
         --inline-code-bg: #eef2f7;
+
+        /* 図（SVG, .dg）の色。図の中に fill/stroke を直書きせず、必ずこの変数を参照する */
+        --dg-ink: #1a1a1a; /* 文字・box/box-strong の線 */
+        --dg-ink-soft: #4d4d4d; /* edge・group の線、t-sub/t-mono の文字、矢印（通常） */
+        --dg-ink-softer: #666666; /* edge-dash の線、矢印（破線） */
+        --dg-ink-gray: #333333; /* ink-gray */
+        --dg-line: #767676; /* box-soft・box-planned の線 */
+        --dg-line-soft: #949494; /* lane・lifeline の線 */
+        --dg-surface: #ffffff; /* box・box-planned・lane・label-bg の面 */
+        --dg-surface-soft: #f2f2f2; /* box-soft・activation・tint-gray の面 */
+        --dg-surface-strong: #1a1a1a; /* box-strong の面 */
+        --dg-ink-on-strong: #ffffff; /* box-strong の上の文字（t-inv） */
+      }
+
+      /* ---------- ダークモード ---------- */
+      /* @media not print: 印刷時はこのルールごと無効にして、:root のライト値にフォールバックさせる */
+      @media not print {
+        :root[data-theme="dark"] {
+          color-scheme: dark;
+
+          --header-bg: #0b0e14;
+          --page-bg: #11151c;
+          --surface: #1a212c;
+          --ink-strong: #e7ebf1;
+          --ink: #c3cad6;
+          --ink-muted: #8b96a8;
+          --rule: #2a3240;
+          --sidebar-rule: #2a3240;
+
+          --accent: #5b9dff;
+          --link: #6cb0ff;
+          --nav-active-bg: rgba(91, 157, 255, 0.18);
+          --nav-active-border: #3a5a8a;
+          --nav-active-ink: #9cc4ff;
+
+          --zn-border: #2c3850;
+          --zn-head-bg: #1e2531;
+          --card-border: rgba(120, 170, 220, 0.3);
+
+          --neutral-hover: #232a37;
+
+          --tone-blue-bg: rgba(91, 157, 255, 0.18);
+          --tone-green-bg: rgba(60, 170, 110, 0.18);
+          --tone-green-ink: #7ad7a4;
+          --tone-yellow-bg: rgba(220, 180, 50, 0.18);
+          --tone-yellow-ink: #e8cc6a;
+          --tone-red-bg: rgba(230, 90, 90, 0.18);
+          --tone-red-ink: #f29a9a;
+
+          --info-bg: rgba(62, 168, 255, 0.14);
+          --msg-bg: rgba(255, 169, 9, 0.14);
+          --alert-bg: rgba(255, 104, 104, 0.14);
+
+          --inline-code-bg: #262d3a;
+
+          --dg-ink: #e5e9f0;
+          --dg-ink-soft: #9aa5b5;
+          --dg-ink-softer: #7a8494;
+          --dg-ink-gray: #c7cedb;
+          --dg-line: #5b6577;
+          --dg-line-soft: #4b5563;
+          --dg-surface: #1f2530;
+          --dg-surface-soft: #262d3a;
+          --dg-surface-strong: #e5e9f0;
+          --dg-ink-on-strong: #15181d;
+        }
       }
 
       * {
@@ -124,6 +202,36 @@
         font-size: 12.8px;
         color: rgba(255, 255, 255, 0.7);
       }
+      .theme-toggle {
+        flex: none;
+        margin-left: auto;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+      }
+      .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .theme-toggle svg {
+        width: 18px;
+        height: 18px;
+      }
+      .theme-toggle .icon-moon {
+        display: none;
+      }
+      :root[data-theme="dark"] .theme-toggle .icon-sun {
+        display: none;
+      }
+      :root[data-theme="dark"] .theme-toggle .icon-moon {
+        display: block;
+      }
 
       /* ---------- 2 ペインのレイアウト ---------- */
       .layout {
@@ -154,23 +262,23 @@
         padding: 0;
         display: grid;
         place-items: center;
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--zn-border);
         border-radius: 4px;
-        background: #fff;
-        color: #334155;
+        background: var(--surface);
+        color: var(--ink);
         font-size: 20px;
         line-height: 1;
         cursor: pointer;
       }
       .sidebar-toggle:hover {
-        background: #f1f5f9;
+        background: var(--neutral-hover);
       }
       .sidebar-title {
         margin: 4px 40px 12px 0;
         font-size: 12.8px;
         font-weight: 700;
         letter-spacing: 0.04em;
-        color: #334155;
+        color: var(--ink);
         text-transform: uppercase;
       }
       /* 目次の階層: グループ見出し（区切り線） > h2（太字） > h3（縦線付きのブロック） */
@@ -202,12 +310,12 @@
         text-decoration: none;
       }
       .sidebar-item:hover {
-        background: #f1f5f9;
+        background: var(--neutral-hover);
       }
       .sidebar-sublist {
         margin: 2px 0 8px 14px;
         padding-left: 6px;
-        border-left: 2px solid #e2e8f0;
+        border-left: 2px solid var(--rule);
       }
       .sidebar-sublist.has-active {
         border-left-color: var(--nav-active-border);
@@ -218,7 +326,7 @@
         font-size: 13px;
         font-weight: 400;
         line-height: 1.4;
-        color: #475569;
+        color: var(--ink);
       }
       .sidebar-item.has-active {
         color: var(--nav-active-ink);
@@ -328,8 +436,8 @@
       .guide blockquote {
         margin: 22px 0;
         padding: 2px 0 2px 12px;
-        border-left: 3px solid #8f9faa;
-        color: #65717b;
+        border-left: 3px solid var(--ink-muted);
+        color: var(--ink-muted);
       }
       .guide blockquote > :last-child {
         margin-bottom: 0;
@@ -341,8 +449,8 @@
         font-size: 0.85em;
         line-height: 1.6;
         color: var(--ink-strong);
-        background: #fff;
-        border: 1px solid #cbd5e1;
+        background: var(--surface);
+        border: 1px solid var(--zn-border);
         border-bottom-width: 2px;
         border-radius: 4px;
       }
@@ -351,7 +459,7 @@
         margin: 0 2px;
         font-family: var(--font-mono);
         font-size: 0.875em;
-        color: #0f172a;
+        color: var(--ink-strong);
         background: var(--inline-code-bg);
         border-radius: 5px;
         overflow-wrap: anywhere;
@@ -368,29 +476,29 @@
         white-space: nowrap;
         vertical-align: 0.08em;
         border-radius: 999px;
-        color: #334155;
-        background: #f1f5f9;
-        border: 1px solid #cbd5e1;
+        color: var(--ink);
+        background: var(--neutral-hover);
+        border: 1px solid var(--zn-border);
       }
       .tag.blue {
-        color: #174ea6;
-        background: #e8f1fe;
-        border-color: #b9d2ff;
+        color: var(--nav-active-ink);
+        background: var(--tone-blue-bg);
+        border-color: var(--nav-active-border);
       }
       .tag.green {
-        color: #115a36;
-        background: #e6f5ec;
-        border-color: #a7d7b9;
+        color: var(--tone-green-ink);
+        background: var(--tone-green-bg);
+        border-color: var(--tone-green-ink);
       }
       .tag.yellow {
-        color: #6e5600;
-        background: #fbf5e0;
-        border-color: #e6d38a;
+        color: var(--tone-yellow-ink);
+        background: var(--tone-yellow-bg);
+        border-color: var(--tone-yellow-ink);
       }
       .tag.red {
-        color: #a90000;
-        background: #fdeeee;
-        border-color: #f2b8b8;
+        color: var(--tone-red-ink);
+        background: var(--tone-red-bg);
+        border-color: var(--tone-red-ink);
       }
 
       /* ---------- 表 ---------- */
@@ -419,7 +527,7 @@
         color: var(--ink-strong);
       }
       .guide td {
-        background: #fff;
+        background: var(--surface);
       }
       .guide tbody th {
         text-align: left;
@@ -444,7 +552,7 @@
         border-radius: 4px;
         font-size: 0.94rem;
         line-height: 1.6;
-        color: rgba(0, 0, 0, 0.82);
+        color: var(--ink-strong);
       }
       .msg-symbol {
         flex: none;
@@ -615,7 +723,7 @@
         padding: 9.5px 9.5px 9.5px 12px;
         font-size: 0.9rem;
         line-height: 1.7;
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--zn-border);
         border-radius: 14px;
         cursor: pointer;
@@ -627,7 +735,7 @@
       }
       .details-content {
         padding: 8px 14px;
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--zn-border);
         border-top: 0;
         border-radius: 0 0 14px 14px;
@@ -644,16 +752,16 @@
         display: flex;
         margin: 16px 0;
         min-height: 122px;
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--card-border);
         border-radius: 10px;
         overflow: hidden;
-        color: rgba(0, 0, 0, 0.82);
+        color: var(--ink-strong);
         text-decoration: none;
       }
       .guide a.link-card:hover {
         text-decoration: none;
-        background: #f8fafc;
+        background: var(--neutral-hover);
       }
       .link-card-body {
         flex: 1;
@@ -667,7 +775,7 @@
         font-size: 1rem;
         font-weight: 700;
         line-height: 1.5;
-        color: rgba(0, 0, 0, 0.82);
+        color: var(--ink-strong);
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -677,7 +785,7 @@
         margin-top: 6px;
         font-size: 0.8rem;
         line-height: 1.5;
-        color: #77838c;
+        color: var(--ink-muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -689,7 +797,7 @@
         margin-top: 8px;
         font-size: 0.8rem;
         line-height: 1.4;
-        color: rgba(0, 0, 0, 0.82);
+        color: var(--ink-strong);
       }
       .link-card-site svg {
         flex: none;
@@ -727,7 +835,7 @@
       .figure-frame {
         padding: 16px;
         overflow-x: auto;
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--rule);
         border-radius: 10px;
       }
@@ -758,7 +866,7 @@
       .dg text {
         font-family: var(--font-sans);
         font-size: 13.5px;
-        fill: #1a1a1a;
+        fill: var(--dg-ink);
         dominant-baseline: central;
       }
       .dg .c {
@@ -772,54 +880,54 @@
       }
       .dg .t-sub {
         font-size: 12px;
-        fill: #4d4d4d;
+        fill: var(--dg-ink-soft);
       }
       .dg .t-mono {
         font-family: var(--font-mono);
         font-size: 12px;
         font-weight: 600;
-        fill: #4d4d4d;
+        fill: var(--dg-ink-soft);
       }
       .dg .t-inv {
-        fill: #fff;
+        fill: var(--dg-ink-on-strong);
       }
       .dg .t-accent {
-        fill: #174ea6;
+        fill: var(--nav-active-ink);
       }
       .dg .box {
-        fill: #fff;
-        stroke: #1a1a1a;
+        fill: var(--dg-surface);
+        stroke: var(--dg-ink);
         stroke-width: 1.2;
       }
       .dg .box-soft {
-        fill: #f2f2f2;
-        stroke: #767676;
+        fill: var(--dg-surface-soft);
+        stroke: var(--dg-line);
         stroke-width: 1.2;
       }
       .dg .box-strong {
-        fill: #1a1a1a;
-        stroke: #1a1a1a;
+        fill: var(--dg-surface-strong);
+        stroke: var(--dg-surface-strong);
         stroke-width: 1.2;
       }
       .dg .box-accent {
-        fill: #e8f1fe;
-        stroke: #2563eb;
+        fill: var(--tone-blue-bg);
+        stroke: var(--accent);
         stroke-width: 1.2;
       }
       .dg .box-planned {
-        fill: #fff;
-        stroke: #767676;
+        fill: var(--dg-surface);
+        stroke: var(--dg-line);
         stroke-width: 1.2;
         stroke-dasharray: 4 3;
       }
       .dg .lane {
-        fill: #fff;
-        stroke: #949494;
+        fill: var(--dg-surface);
+        stroke: var(--dg-line-soft);
         stroke-width: 1;
       }
       .dg .group {
         fill: none;
-        stroke: #4d4d4d;
+        stroke: var(--dg-ink-soft);
         stroke-width: 1.2;
         stroke-dasharray: 5 4;
       }
@@ -828,63 +936,72 @@
       }
       .dg .edge {
         fill: none;
-        stroke: #4d4d4d;
+        stroke: var(--dg-ink-soft);
         stroke-width: 1.2;
       }
       .dg .edge-dash {
         fill: none;
-        stroke: #666;
+        stroke: var(--dg-ink-softer);
         stroke-width: 1.2;
         stroke-dasharray: 5 4;
       }
       .dg .edge-accent {
         fill: none;
-        stroke: #2563eb;
+        stroke: var(--accent);
         stroke-width: 1.6;
       }
       .dg .lifeline {
         fill: none;
-        stroke: #949494;
+        stroke: var(--dg-line-soft);
         stroke-width: 1;
         stroke-dasharray: 4 4;
       }
       .dg .activation {
-        fill: #f2f2f2;
-        stroke: #4d4d4d;
+        fill: var(--dg-surface-soft);
+        stroke: var(--dg-ink-soft);
         stroke-width: 1;
       }
       .dg .label-bg {
-        fill: #fff;
+        fill: var(--dg-surface);
       }
       .dg .tint-blue {
-        fill: #e8f1fe;
+        fill: var(--tone-blue-bg);
       }
       .dg .ink-blue {
-        fill: #174ea6;
+        fill: var(--nav-active-ink);
       }
       .dg .tint-green {
-        fill: #e6f5ec;
+        fill: var(--tone-green-bg);
       }
       .dg .ink-green {
-        fill: #115a36;
+        fill: var(--tone-green-ink);
       }
       .dg .tint-yellow {
-        fill: #fbf5e0;
+        fill: var(--tone-yellow-bg);
       }
       .dg .ink-yellow {
-        fill: #6e5600;
+        fill: var(--tone-yellow-ink);
       }
       .dg .tint-red {
-        fill: #fdeeee;
+        fill: var(--tone-red-bg);
       }
       .dg .ink-red {
-        fill: #a90000;
+        fill: var(--tone-red-ink);
+      }
+      #arrow polygon {
+        fill: var(--dg-ink-soft);
+      }
+      #arrow-soft polygon {
+        fill: var(--dg-ink-softer);
+      }
+      #arrow-accent polygon {
+        fill: var(--accent);
       }
       .dg .tint-gray {
-        fill: #f2f2f2;
+        fill: var(--dg-surface-soft);
       }
       .dg .ink-gray {
-        fill: #333;
+        fill: var(--dg-ink-gray);
       }
 
       /* ---------- フッター ---------- */
@@ -897,6 +1014,7 @@
       }
 
       /* ---------- 画面幅が狭いとき ---------- */
+      /* 900px は末尾の script の matchMedia("(max-width: 900px)") と同じ値にすること */
       @media (max-width: 900px) {
         :root {
           --sidebar-w: 240px;
@@ -911,6 +1029,7 @@
 
       /* ---------- 印刷 ---------- */
       @media print {
+        /* ダークモードの変数は @media not print 側で無効になり、:root のライト値にフォールバックする */
         .site-header,
         .sidebar,
         .code-tools {
@@ -936,6 +1055,24 @@
         }
       }
     </style>
+    <script>
+      /* 表示より前にテーマを決める（body の表示後に切り替えると、一瞬ライトで表示されてから切り替わって見える） */
+      (function () {
+        "use strict";
+        try {
+          var saved = localStorage.getItem("guide-theme");
+          var dark =
+            saved === "dark" ||
+            (!saved &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute(
+            "data-theme",
+            dark ? "dark" : "light",
+          );
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <!-- 図で共有する矢印。図ごとに marker を定義すると id が重複するため、ここで 1 回だけ定義する -->
@@ -956,7 +1093,7 @@
           refY="3"
           orient="auto"
         >
-          <polygon points="0 0, 8 3, 0 6" fill="#4d4d4d" />
+          <polygon points="0 0, 8 3, 0 6" />
         </marker>
         <marker
           id="arrow-soft"
@@ -966,7 +1103,7 @@
           refY="3"
           orient="auto"
         >
-          <polygon points="0 0, 8 3, 0 6" fill="#666666" />
+          <polygon points="0 0, 8 3, 0 6" />
         </marker>
         <marker
           id="arrow-accent"
@@ -976,7 +1113,7 @@
           refY="3"
           orient="auto"
         >
-          <polygon points="0 0, 8 3, 0 6" fill="#2563eb" />
+          <polygon points="0 0, 8 3, 0 6" />
         </marker>
       </defs>
     </svg>
@@ -984,6 +1121,37 @@
     <header class="site-header">
       <p class="site-title">{{HEADER_TITLE}}</p>
       <span class="site-meta">{{UPDATED}}</span>
+      <button
+        type="button"
+        class="theme-toggle"
+        id="themeToggle"
+        aria-pressed="false"
+        title="ダークモードに切り替える"
+      >
+        <svg
+          class="icon-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"
+          />
+        </svg>
+        <svg
+          class="icon-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
+        </svg>
+      </button>
     </header>
 
     <div class="layout">
@@ -1028,7 +1196,7 @@
     </div>
 
     <script>
-      /* 目次の生成・現在位置の表示・左ペインの開閉・コードブロックの装飾。外部ライブラリは使わない */
+      /* 目次の生成・現在位置の表示・左ペインの開閉・テーマの切り替え・コードブロックの装飾。外部ライブラリは使わない */
       (function () {
         "use strict";
         var guide = document.querySelector(".guide");
@@ -1040,10 +1208,7 @@
         var heads = Array.prototype.filter.call(
           guide.querySelectorAll("h2, h3"),
           function (h) {
-            return (
-              !h.closest("details, aside, figure, .no-toc") &&
-              !h.classList.contains("no-toc")
-            );
+            return !h.closest("details, aside, figure, .no-toc");
           },
         );
         /* items: { head, link, parent（h3 のとき親の h2 のリンク）, list（h3 を囲む .sidebar-sublist） } */
@@ -1051,6 +1216,7 @@
         var seq = 0;
         var parentLink = null,
           sublist = null;
+        var navFrag = document.createDocumentFragment();
         heads.forEach(function (h) {
           if (!h.id) {
             do {
@@ -1065,19 +1231,19 @@
               var g = document.createElement("div");
               g.className = "sidebar-group-title";
               g.textContent = h.dataset.navGroup;
-              nav.appendChild(g);
+              navFrag.appendChild(g);
             }
           } else if (!sublist) {
             /* 続けて並ぶ h3 のリンクを 1 つのブロックにまとめる */
             sublist = document.createElement("div");
             sublist.className = "sidebar-sublist";
-            nav.appendChild(sublist);
+            navFrag.appendChild(sublist);
           }
           var a = document.createElement("a");
           a.href = "#" + h.id;
           a.className = "sidebar-item" + (isSub ? " sub" : "");
           a.textContent = h.dataset.navLabel || h.textContent.trim();
-          (isSub ? sublist : nav).appendChild(a);
+          (isSub ? sublist : navFrag).appendChild(a);
           items.push({
             head: h,
             link: a,
@@ -1086,18 +1252,19 @@
           });
           if (!isSub) parentLink = a;
         });
+        nav.appendChild(navFrag);
 
+        var headerH = parseInt(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--header-h",
+          ),
+          10,
+        );
         var current = null;
         function updateActive() {
           if (!items.length) return;
           var cur = items[0];
-          var line =
-            parseInt(
-              getComputedStyle(document.documentElement).getPropertyValue(
-                "--header-h",
-              ),
-              10,
-            ) + 40;
+          var line = headerH + 40;
           for (var i = 0; i < items.length; i++) {
             if (items[i].head.getBoundingClientRect().top <= line)
               cur = items[i];
@@ -1127,19 +1294,18 @@
             sidebar.scrollTop = bottom - sidebar.clientHeight + 16;
         }
         var ticking = false;
-        window.addEventListener(
-          "scroll",
-          function () {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(function () {
-              ticking = false;
-              updateActive();
-            });
-          },
-          { passive: true },
-        );
-        window.addEventListener("resize", updateActive);
+        function scheduleUpdateActive() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            ticking = false;
+            updateActive();
+          });
+        }
+        window.addEventListener("scroll", scheduleUpdateActive, {
+          passive: true,
+        });
+        window.addEventListener("resize", scheduleUpdateActive);
         updateActive();
 
         /* ---------- 左ペインの開閉 ---------- */
@@ -1152,7 +1318,28 @@
         toggle.addEventListener("click", function () {
           setCollapsed(!document.body.classList.contains("sidebar-collapsed"));
         });
+        /* 900px は CSS の @media (max-width: 900px) と同じ値にすること */
         if (window.matchMedia("(max-width: 900px)").matches) setCollapsed(true);
+
+        /* ---------- ダーク / ライトの切り替え ---------- */
+        var themeToggle = document.getElementById("themeToggle");
+        function setTheme(theme) {
+          document.documentElement.setAttribute("data-theme", theme);
+          themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+          themeToggle.title =
+            theme === "dark" ? "ライトモードに切り替える" : "ダークモードに切り替える";
+        }
+        setTheme(document.documentElement.getAttribute("data-theme") || "light");
+        themeToggle.addEventListener("click", function () {
+          var next =
+            document.documentElement.getAttribute("data-theme") === "dark"
+              ? "light"
+              : "dark";
+          try {
+            localStorage.setItem("guide-theme", next);
+          } catch (e) {}
+          setTheme(next);
+        });
 
         /* ---------- コードのハイライト（キーワード・文字列・コメント・数値・関数名の 5 種類だけ） ---------- */
         var HASH =
@@ -1193,18 +1380,9 @@
           return '<span class="' + cls + '">' + esc(s) + "</span>";
         }
 
-        function highlight(text, lang) {
-          if (lang === "diff") {
-            return text
-              .split("\n")
-              .map(function (line) {
-                if (/^\+(?!\+\+)/.test(line)) return span("tok-add", line);
-                if (/^-(?!--)/.test(line)) return span("tok-del", line);
-                if (/^@@/.test(line)) return span("tok-f", line);
-                return esc(line);
-              })
-              .join("\n");
-          }
+        var reCache = {};
+        function getHighlightRegex(lang) {
+          if (reCache[lang]) return reCache[lang];
           var parts = [];
           if (MARKUP.test(lang)) parts.push("<!--[\\s\\S]*?-->");
           if (SLASH.test(lang))
@@ -1220,7 +1398,23 @@
             parts.push("`(?:\\\\.|[^`\\\\])*`");
           if (MARKUP.test(lang)) parts.push("<\\/?[A-Za-z][\\w:.-]*", "\\/?>");
           parts.push("\\b\\d+(?:\\.\\d+)?\\b", "[A-Za-z_$][\\w$]*");
-          var re = new RegExp(parts.join("|"), "gm");
+          reCache[lang] = new RegExp(parts.join("|"), "gm");
+          return reCache[lang];
+        }
+
+        function highlight(text, lang) {
+          if (lang === "diff") {
+            return text
+              .split("\n")
+              .map(function (line) {
+                if (/^\+(?!\+\+)/.test(line)) return span("tok-add", line);
+                if (/^-(?!--)/.test(line)) return span("tok-del", line);
+                if (/^@@/.test(line)) return span("tok-f", line);
+                return esc(line);
+              })
+              .join("\n");
+          }
+          var re = getHighlightRegex(lang);
           var out = "",
             last = 0,
             m;
