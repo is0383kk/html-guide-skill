@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{GUIDE_TITLE}}</title>
+    <style>
+      /* =====================================================================
+     HTML ガイド テンプレート
+     - 1 ファイルで完結する（外部の CSS・JS・フォント・画像を読まない）。
+       file:// で直接開いても、閉じたネットワークでも同じ表示になる。
+     - レイアウト: 上部ヘッダー / 左ペイン（目次・自動生成） / 中央ペイン（本文・最大幅 1000px）
+     - 部品: 表・メッセージ（注意/警告）・コードブロック・アコーディオン・リンクカード・図（SVG）
+     ===================================================================== */
+      :root {
+        color-scheme: light;
+
+        /* 書体 */
+        --font-sans:
+          -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic",
+          "Yu Gothic UI", Meiryo, sans-serif;
+        --font-mono:
+          SFMono-Regular, ui-monospace, Consolas, "Liberation Mono", Menlo,
+          "BIZ UDGothic", monospace;
+
+        /* レイアウト */
+        --header-h: 56px;
+        --sidebar-w: 260px;
+        --content-w: 1000px;
+
+        /* 地・文字・罫線 */
+        --header-bg: #111827;
+        --page-bg: #f7f8fb;
+        --surface: #ffffff;
+        --ink-strong: #1f2937; /* 見出し */
+        --ink: #334155; /* 本文 */
+        --ink-muted: #64748b; /* 補足 */
+        --rule: #e2e8f0; /* 見出しの下罫など */
+        --sidebar-rule: #d9dde7;
+
+        /* アクセント（リンク・目次の選択中） */
+        --accent: #2563eb;
+        --link: #0f83fd;
+        --nav-active-bg: #e0ecff;
+        --nav-active-border: #b9d2ff;
+        --nav-active-ink: #174ea6;
+
+        /* 表・アコーディオン・リンクカードの罫線 */
+        --zn-border: #d6e3ed;
+        --zn-head-bg: #edf2f7;
+        --card-border: rgba(92, 147, 187, 0.25);
+
+        /* メッセージ（情報・注意・警告） */
+        --info-bg: #eaf5ff;
+        --info-symbol: #3ea8ff;
+        --msg-bg: #fff6e4;
+        --msg-symbol: #ffa909;
+        --alert-bg: #fff0f0;
+        --alert-symbol: #ff6868;
+
+        /* コードブロック（github-dark 系） */
+        --code-bg: #151e2c;
+        --code-ink: #e1e4e8;
+        --code-tab-bg: #323e52;
+        --tok-keyword: #f97583;
+        --tok-string: #9ecbff;
+        --tok-comment: #6a737d;
+        --tok-number: #79b8ff;
+        --tok-func: #b392f0;
+        --tok-add: #85e89d;
+        --tok-del: #fdaeb7;
+        --inline-code-bg: #eef2f7;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--page-bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      /* ---------- ヘッダー ---------- */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        height: var(--header-h);
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 0 16px;
+        background: var(--header-bg);
+        color: #fff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .site-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .site-meta {
+        flex: none;
+        font-size: 12.8px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* ---------- 2 ペインのレイアウト ---------- */
+      .layout {
+        display: flex;
+        align-items: flex-start;
+        min-height: calc(100vh - var(--header-h));
+      }
+
+      /* 左ペイン（目次）。中身は末尾の script が h2/h3 から作る */
+      .sidebar {
+        position: sticky;
+        top: var(--header-h);
+        flex: none;
+        width: var(--sidebar-w);
+        height: calc(100vh - var(--header-h));
+        overflow-y: auto;
+        padding: 12px;
+        background: var(--surface);
+        border-right: 1px solid var(--sidebar-rule);
+        transition: width 0.15s ease;
+      }
+      .sidebar-toggle {
+        position: absolute;
+        top: 12px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        background: #fff;
+        color: #334155;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .sidebar-toggle:hover {
+        background: #f1f5f9;
+      }
+      .sidebar-title {
+        margin: 4px 40px 12px 0;
+        font-size: 12.8px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #334155;
+        text-transform: uppercase;
+      }
+      /* 目次の階層: グループ見出し（区切り線） > h2（太字） > h3（縦線付きのブロック） */
+      .sidebar-group-title {
+        margin: 16px 0 6px;
+        padding: 12px 8px 0;
+        border-top: 1px solid var(--sidebar-rule);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--ink-muted);
+        text-transform: uppercase;
+      }
+      .sidebar-title + .sidebar-group-title {
+        margin-top: 4px;
+        padding-top: 0;
+        border-top: 0;
+      }
+      .sidebar-item {
+        display: block;
+        margin: 2px 0;
+        padding: 6px 8px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        font-size: 13.8px;
+        line-height: 1.45;
+        font-weight: 600;
+        color: var(--ink-strong);
+        text-decoration: none;
+      }
+      .sidebar-item:hover {
+        background: #f1f5f9;
+      }
+      .sidebar-sublist {
+        margin: 2px 0 8px 14px;
+        padding-left: 6px;
+        border-left: 2px solid #e2e8f0;
+      }
+      .sidebar-sublist.has-active {
+        border-left-color: var(--nav-active-border);
+      }
+      .sidebar-item.sub {
+        margin: 1px 0;
+        padding: 4px 8px;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: #475569;
+      }
+      .sidebar-item.has-active {
+        color: var(--nav-active-ink);
+      }
+      .sidebar-item.active {
+        background: var(--nav-active-bg);
+        border-color: var(--nav-active-border);
+        color: var(--nav-active-ink);
+      }
+      body.sidebar-collapsed .sidebar {
+        width: 44px;
+        padding-left: 0;
+        padding-right: 0;
+        overflow: hidden;
+      }
+      body.sidebar-collapsed .sidebar-nav {
+        display: none;
+      }
+
+      /* 中央ペイン（本文） */
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+      .guide {
+        max-width: var(--content-w);
+        margin: 0 auto;
+        padding: 32px 24px 96px;
+      }
+
+      /* ---------- 見出し・本文 ---------- */
+      .guide-hero {
+        margin-bottom: 8px;
+      }
+      .guide h1 {
+        margin: 8px 0 12px;
+        font-size: 2.6rem;
+        line-height: 1.45;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--ink-strong);
+      }
+      .guide-lead {
+        font-size: 1.05rem;
+        line-height: 1.75;
+        color: var(--ink);
+        margin: 0 0 16px;
+      }
+      .guide h2 {
+        margin: 56px 0 16px;
+        padding-bottom: 6px;
+        font-size: 1.5rem;
+        line-height: 1.5;
+        font-weight: 700;
+        color: var(--ink-strong);
+        border-bottom: 2px solid var(--rule);
+      }
+      .guide h3 {
+        margin: 36px 0 12px;
+        font-size: 1.2rem;
+        line-height: 1.5;
+        font-weight: 700;
+        color: var(--ink-strong);
+      }
+      .guide h4 {
+        margin: 24px 0 8px;
+        font-size: 1rem;
+        line-height: 1.6;
+        font-weight: 700;
+        color: var(--ink-strong);
+      }
+      .guide h2,
+      .guide h3,
+      .guide h4 {
+        scroll-margin-top: calc(var(--header-h) + 16px);
+      }
+      .guide p {
+        margin: 0 0 16px;
+      }
+      .guide ul,
+      .guide ol {
+        margin: 0 0 16px;
+        padding-left: 1.5em;
+      }
+      .guide li {
+        margin: 4px 0;
+      }
+      .guide li > ul,
+      .guide li > ol {
+        margin: 4px 0 0;
+      }
+      .guide strong {
+        color: var(--ink-strong);
+      }
+      .guide a {
+        color: var(--link);
+        text-decoration: none;
+      }
+      .guide a:hover {
+        text-decoration: underline;
+      }
+      .guide hr {
+        border: 0;
+        border-top: 1px solid var(--rule);
+        margin: 40px 0;
+      }
+      .guide blockquote {
+        margin: 22px 0;
+        padding: 2px 0 2px 12px;
+        border-left: 3px solid #8f9faa;
+        color: #65717b;
+      }
+      .guide blockquote > :last-child {
+        margin-bottom: 0;
+      }
+      .guide kbd {
+        display: inline-block;
+        padding: 0 6px;
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+        line-height: 1.6;
+        color: var(--ink-strong);
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-bottom-width: 2px;
+        border-radius: 4px;
+      }
+      .guide :not(pre) > code {
+        padding: 1px 5px;
+        margin: 0 2px;
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        color: #0f172a;
+        background: var(--inline-code-bg);
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+
+      /* 状態タグ（必須・任意など） */
+      .tag {
+        display: inline-block;
+        padding: 1px 8px;
+        margin: 0 2px;
+        font-size: 0.8rem;
+        line-height: 1.6;
+        font-weight: 700;
+        white-space: nowrap;
+        vertical-align: 0.08em;
+        border-radius: 999px;
+        color: #334155;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+      }
+      .tag.blue {
+        color: #174ea6;
+        background: #e8f1fe;
+        border-color: #b9d2ff;
+      }
+      .tag.green {
+        color: #115a36;
+        background: #e6f5ec;
+        border-color: #a7d7b9;
+      }
+      .tag.yellow {
+        color: #6e5600;
+        background: #fbf5e0;
+        border-color: #e6d38a;
+      }
+      .tag.red {
+        color: #a90000;
+        background: #fdeeee;
+        border-color: #f2b8b8;
+      }
+
+      /* ---------- 表 ---------- */
+      .table-wrap {
+        margin: 19px 0;
+        overflow-x: auto;
+      }
+      .guide table {
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      .guide table.full {
+        width: 100%;
+      }
+      .guide th,
+      .guide td {
+        padding: 8px;
+        border: 1px solid var(--zn-border);
+        vertical-align: top;
+      }
+      .guide th {
+        background: var(--zn-head-bg);
+        font-weight: 700;
+        text-align: center;
+        color: var(--ink-strong);
+      }
+      .guide td {
+        background: #fff;
+      }
+      .guide tbody th {
+        text-align: left;
+      }
+      .guide td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .guide td.nowrap,
+      .guide th.nowrap {
+        white-space: nowrap;
+      }
+
+      /* ---------- メッセージ（情報・注意・警告） ---------- */
+      .msg {
+        display: flex;
+        align-items: flex-start;
+        margin: 24px 0;
+        padding: 20px 15px;
+        background: var(--msg-bg);
+        border-radius: 4px;
+        font-size: 0.94rem;
+        line-height: 1.6;
+        color: rgba(0, 0, 0, 0.82);
+      }
+      .msg-symbol {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5em;
+        height: 1.5em;
+        margin-top: 0.05em;
+        border-radius: 999px;
+        background: var(--msg-symbol);
+        color: #fff;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .msg.info {
+        background: var(--info-bg);
+      }
+      .msg.info .msg-symbol {
+        background: var(--info-symbol);
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      .msg.alert {
+        background: var(--alert-bg);
+      }
+      .msg.alert .msg-symbol {
+        background: var(--alert-symbol);
+      }
+      .msg-content {
+        flex: 1;
+        min-width: 0;
+        margin-left: 0.6em;
+      }
+      .msg-content > :last-child {
+        margin-bottom: 0;
+      }
+      .msg-content p {
+        margin: 0 0 8px;
+      }
+      .msg-content ul,
+      .msg-content ol {
+        margin: 0 0 8px;
+      }
+
+      /* ---------- コードブロック ---------- */
+      .code-block {
+        margin: 21px 0;
+      }
+      .code-block-filename {
+        display: inline-block;
+        max-width: 100%;
+        margin-bottom: -16px;
+        padding: 6px 12px 20px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.3;
+        color: rgba(255, 255, 255, 0.9);
+        background: var(--code-tab-bg);
+        border-radius: 4px 4px 0 0;
+        overflow-wrap: anywhere;
+      }
+      .code-block-body {
+        position: relative;
+      }
+      .guide pre {
+        position: relative;
+        margin: 0;
+        background: var(--code-bg);
+        color: var(--code-ink);
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+      .code-block-filename + pre,
+      .code-block-filename + .code-block-body pre {
+        border-radius: 0 4px 4px 4px;
+      }
+      .guide pre code {
+        display: block;
+        padding: 17px 18px;
+        min-width: max-content;
+        font-family: var(--font-mono);
+        font-size: 14.4px;
+        line-height: 1.9;
+        color: inherit;
+        background: none;
+        tab-size: 2;
+        white-space: pre;
+      }
+      .guide pre.wrap code {
+        min-width: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .code-tools {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        gap: 4px;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .code-block-body:hover .code-tools,
+      .code-tools:focus-within {
+        opacity: 1;
+      }
+      .code-tool {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 4px;
+        background: var(--code-bg);
+        color: #c9d1d9;
+        cursor: pointer;
+      }
+      .code-tool:hover {
+        background: #243042;
+      }
+      .code-tool svg {
+        width: 16px;
+        height: 16px;
+      }
+      .code-toast {
+        position: absolute;
+        top: 44px;
+        right: 8px;
+        padding: 2px 8px;
+        font-size: 12px;
+        color: #fff;
+        background: #000;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .tok-k {
+        color: var(--tok-keyword);
+      }
+      .tok-s {
+        color: var(--tok-string);
+      }
+      .tok-c {
+        color: var(--tok-comment);
+      }
+      .tok-n {
+        color: var(--tok-number);
+      }
+      .tok-f {
+        color: var(--tok-func);
+      }
+      .tok-add {
+        color: var(--tok-add);
+      }
+      .tok-del {
+        color: var(--tok-del);
+      }
+
+      /* ---------- アコーディオン ---------- */
+      .guide details {
+        margin: 16px 0;
+        font-size: 0.95rem;
+        line-height: 1.7;
+      }
+      .guide summary {
+        display: list-item;
+        list-style: inside disclosure-closed;
+        padding: 9.5px 9.5px 9.5px 12px;
+        font-size: 0.9rem;
+        line-height: 1.7;
+        background: #fff;
+        border: 1px solid var(--zn-border);
+        border-radius: 14px;
+        cursor: pointer;
+        outline-offset: 2px;
+      }
+      .guide details[open] > summary {
+        list-style-type: disclosure-open;
+        border-radius: 14px 14px 0 0;
+      }
+      .details-content {
+        padding: 8px 14px;
+        background: #fff;
+        border: 1px solid var(--zn-border);
+        border-top: 0;
+        border-radius: 0 0 14px 14px;
+      }
+      .details-content > :last-child {
+        margin-bottom: 0;
+      }
+      .details-content > :first-child {
+        margin-top: 8px;
+      }
+
+      /* ---------- リンクカード ---------- */
+      .link-card {
+        display: flex;
+        margin: 16px 0;
+        min-height: 122px;
+        background: #fff;
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        overflow: hidden;
+        color: rgba(0, 0, 0, 0.82);
+        text-decoration: none;
+      }
+      .guide a.link-card:hover {
+        text-decoration: none;
+        background: #f8fafc;
+      }
+      .link-card-body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 12px 20px;
+      }
+      .link-card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.5;
+        color: rgba(0, 0, 0, 0.82);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .link-card-desc {
+        margin-top: 6px;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: #77838c;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .link-card-site {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        color: rgba(0, 0, 0, 0.82);
+      }
+      .link-card-site svg {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
+      }
+      .link-card-thumb {
+        flex: none;
+        width: 120px;
+        display: grid;
+        place-items: center;
+        padding: 8px;
+        background: var(--header-bg);
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-align: center;
+        line-height: 1.3;
+        word-break: break-all;
+      }
+      .link-card-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .link-card-thumb:has(img) {
+        padding: 0;
+      }
+
+      /* ---------- 図（SVG）・画像 ---------- */
+      .guide figure {
+        margin: 24px 0;
+      }
+      .figure-frame {
+        padding: 16px;
+        overflow-x: auto;
+        background: #fff;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+      }
+      .figure-frame > svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0 auto;
+      }
+      .figure-frame > img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+      }
+      .guide figcaption {
+        margin-top: 8px;
+        font-size: 0.875rem;
+        line-height: 1.7;
+        color: var(--ink);
+      }
+      .fig-no {
+        font-weight: 700;
+        margin-right: 0.5em;
+      }
+
+      /* SVG の部品クラス（references/図の作り方.md を参照）。図の中に色や書体を直接書かず、ここで決める */
+      .dg text {
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        fill: #1a1a1a;
+        dominant-baseline: central;
+      }
+      .dg .c {
+        text-anchor: middle;
+      }
+      .dg .r {
+        text-anchor: end;
+      }
+      .dg .b {
+        font-weight: 700;
+      }
+      .dg .t-sub {
+        font-size: 12px;
+        fill: #4d4d4d;
+      }
+      .dg .t-mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        fill: #4d4d4d;
+      }
+      .dg .t-inv {
+        fill: #fff;
+      }
+      .dg .t-accent {
+        fill: #174ea6;
+      }
+      .dg .box {
+        fill: #fff;
+        stroke: #1a1a1a;
+        stroke-width: 1.2;
+      }
+      .dg .box-soft {
+        fill: #f2f2f2;
+        stroke: #767676;
+        stroke-width: 1.2;
+      }
+      .dg .box-strong {
+        fill: #1a1a1a;
+        stroke: #1a1a1a;
+        stroke-width: 1.2;
+      }
+      .dg .box-accent {
+        fill: #e8f1fe;
+        stroke: #2563eb;
+        stroke-width: 1.2;
+      }
+      .dg .box-planned {
+        fill: #fff;
+        stroke: #767676;
+        stroke-width: 1.2;
+        stroke-dasharray: 4 3;
+      }
+      .dg .lane {
+        fill: #fff;
+        stroke: #949494;
+        stroke-width: 1;
+      }
+      .dg .group {
+        fill: none;
+        stroke: #4d4d4d;
+        stroke-width: 1.2;
+        stroke-dasharray: 5 4;
+      }
+      .dg .band {
+        stroke: none;
+      }
+      .dg .edge {
+        fill: none;
+        stroke: #4d4d4d;
+        stroke-width: 1.2;
+      }
+      .dg .edge-dash {
+        fill: none;
+        stroke: #666;
+        stroke-width: 1.2;
+        stroke-dasharray: 5 4;
+      }
+      .dg .edge-accent {
+        fill: none;
+        stroke: #2563eb;
+        stroke-width: 1.6;
+      }
+      .dg .lifeline {
+        fill: none;
+        stroke: #949494;
+        stroke-width: 1;
+        stroke-dasharray: 4 4;
+      }
+      .dg .activation {
+        fill: #f2f2f2;
+        stroke: #4d4d4d;
+        stroke-width: 1;
+      }
+      .dg .label-bg {
+        fill: #fff;
+      }
+      .dg .tint-blue {
+        fill: #e8f1fe;
+      }
+      .dg .ink-blue {
+        fill: #174ea6;
+      }
+      .dg .tint-green {
+        fill: #e6f5ec;
+      }
+      .dg .ink-green {
+        fill: #115a36;
+      }
+      .dg .tint-yellow {
+        fill: #fbf5e0;
+      }
+      .dg .ink-yellow {
+        fill: #6e5600;
+      }
+      .dg .tint-red {
+        fill: #fdeeee;
+      }
+      .dg .ink-red {
+        fill: #a90000;
+      }
+      .dg .tint-gray {
+        fill: #f2f2f2;
+      }
+      .dg .ink-gray {
+        fill: #333;
+      }
+
+      /* ---------- フッター ---------- */
+      .guide-foot {
+        margin-top: 64px;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+      }
+
+      /* ---------- 画面幅が狭いとき ---------- */
+      @media (max-width: 900px) {
+        :root {
+          --sidebar-w: 240px;
+        }
+        .guide {
+          padding: 24px 16px 80px;
+        }
+        .guide h1 {
+          font-size: 2rem;
+        }
+      }
+
+      /* ---------- 印刷 ---------- */
+      @media print {
+        .site-header,
+        .sidebar,
+        .code-tools {
+          display: none !important;
+        }
+        body {
+          background: #fff;
+        }
+        .guide {
+          max-width: none;
+          padding: 0;
+        }
+        .guide pre code {
+          white-space: pre-wrap;
+          min-width: 0;
+        }
+        .guide h2,
+        .guide h3,
+        figure,
+        .msg,
+        table {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 図で共有する矢印。図ごとに marker を定義すると id が重複するため、ここで 1 回だけ定義する -->
+    <svg
+      class="dg-defs"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <marker
+          id="arrow"
+          markerWidth="8"
+          markerHeight="6"
+          refX="7"
+          refY="3"
+          orient="auto"
+        >
+          <polygon points="0 0, 8 3, 0 6" fill="#4d4d4d" />
+        </marker>
+        <marker
+          id="arrow-soft"
+          markerWidth="8"
+          markerHeight="6"
+          refX="7"
+          refY="3"
+          orient="auto"
+        >
+          <polygon points="0 0, 8 3, 0 6" fill="#666666" />
+        </marker>
+        <marker
+          id="arrow-accent"
+          markerWidth="8"
+          markerHeight="6"
+          refX="7"
+          refY="3"
+          orient="auto"
+        >
+          <polygon points="0 0, 8 3, 0 6" fill="#2563eb" />
+        </marker>
+      </defs>
+    </svg>
+
+    <header class="site-header">
+      <p class="site-title">{{HEADER_TITLE}}</p>
+      <span class="site-meta">{{UPDATED}}</span>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <button
+          type="button"
+          class="sidebar-toggle"
+          aria-controls="sidebar"
+          aria-expanded="true"
+          title="目次を閉じる"
+        >
+          ‹
+        </button>
+        <nav class="sidebar-nav" aria-label="目次">
+          <div class="sidebar-title">目次</div>
+          <!-- ここは script が本文の h2/h3 から作る。手で書かない -->
+        </nav>
+      </aside>
+
+      <main class="main">
+        <article class="guide">
+          <header class="guide-hero">
+            <h1>{{GUIDE_TITLE}}</h1>
+            <p class="guide-lead">{{LEAD}}</p>
+          </header>
+
+          <aside class="msg info">
+            <span class="msg-symbol">i</span>
+            <div class="msg-content">{{SUMMARY}}</div>
+          </aside>
+
+          <!-- ===== 本文ここから（部品は references/部品の記述例.md、図は references/図の作り方.md） ===== -->
+
+          <h2 id="{{SECTION_ID}}">{{SECTION_TITLE}}</h2>
+          <p>{{BODY}}</p>
+
+          <!-- ===== 本文ここまで ===== -->
+
+          <footer class="guide-foot">{{FOOTER}}</footer>
+        </article>
+      </main>
+    </div>
+
+    <script>
+      /* 目次の生成・現在位置の表示・左ペインの開閉・コードブロックの装飾。外部ライブラリは使わない */
+      (function () {
+        "use strict";
+        var guide = document.querySelector(".guide");
+        var nav = document.querySelector(".sidebar-nav");
+        var sidebar = document.getElementById("sidebar");
+        var toggle = document.querySelector(".sidebar-toggle");
+
+        /* ---------- 目次 ---------- */
+        var heads = Array.prototype.filter.call(
+          guide.querySelectorAll("h2, h3"),
+          function (h) {
+            return (
+              !h.closest("details, aside, figure, .no-toc") &&
+              !h.classList.contains("no-toc")
+            );
+          },
+        );
+        /* items: { head, link, parent（h3 のとき親の h2 のリンク）, list（h3 を囲む .sidebar-sublist） } */
+        var items = [];
+        var seq = 0;
+        var parentLink = null,
+          sublist = null;
+        heads.forEach(function (h) {
+          if (!h.id) {
+            do {
+              seq += 1;
+            } while (document.getElementById("sec-" + seq));
+            h.id = "sec-" + seq;
+          }
+          var isSub = h.tagName === "H3";
+          if (!isSub) {
+            sublist = null;
+            if (h.dataset.navGroup) {
+              var g = document.createElement("div");
+              g.className = "sidebar-group-title";
+              g.textContent = h.dataset.navGroup;
+              nav.appendChild(g);
+            }
+          } else if (!sublist) {
+            /* 続けて並ぶ h3 のリンクを 1 つのブロックにまとめる */
+            sublist = document.createElement("div");
+            sublist.className = "sidebar-sublist";
+            nav.appendChild(sublist);
+          }
+          var a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.className = "sidebar-item" + (isSub ? " sub" : "");
+          a.textContent = h.dataset.navLabel || h.textContent.trim();
+          (isSub ? sublist : nav).appendChild(a);
+          items.push({
+            head: h,
+            link: a,
+            parent: isSub ? parentLink : null,
+            list: isSub ? sublist : null,
+          });
+          if (!isSub) parentLink = a;
+        });
+
+        var current = null;
+        function updateActive() {
+          if (!items.length) return;
+          var cur = items[0];
+          var line =
+            parseInt(
+              getComputedStyle(document.documentElement).getPropertyValue(
+                "--header-h",
+              ),
+              10,
+            ) + 40;
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].head.getBoundingClientRect().top <= line)
+              cur = items[i];
+            else break;
+          }
+          if (
+            window.innerHeight + window.scrollY >=
+            document.documentElement.scrollHeight - 2
+          )
+            cur = items[items.length - 1];
+          if (cur === current) return;
+          if (current) {
+            current.link.classList.remove("active");
+            if (current.parent) current.parent.classList.remove("has-active");
+            if (current.list) current.list.classList.remove("has-active");
+          }
+          cur.link.classList.add("active");
+          /* h3 を表示しているときは、親の h2 とブロックの縦線も強調する */
+          if (cur.parent) cur.parent.classList.add("has-active");
+          if (cur.list) cur.list.classList.add("has-active");
+          current = cur;
+          /* 左ペインの中だけをスクロールして、選択中の項目を見える位置に置く */
+          var top = cur.link.offsetTop,
+            bottom = top + cur.link.offsetHeight;
+          if (top < sidebar.scrollTop + 40) sidebar.scrollTop = top - 40;
+          else if (bottom > sidebar.scrollTop + sidebar.clientHeight - 16)
+            sidebar.scrollTop = bottom - sidebar.clientHeight + 16;
+        }
+        var ticking = false;
+        window.addEventListener(
+          "scroll",
+          function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+              ticking = false;
+              updateActive();
+            });
+          },
+          { passive: true },
+        );
+        window.addEventListener("resize", updateActive);
+        updateActive();
+
+        /* ---------- 左ペインの開閉 ---------- */
+        function setCollapsed(collapsed) {
+          document.body.classList.toggle("sidebar-collapsed", collapsed);
+          toggle.textContent = collapsed ? "›" : "‹";
+          toggle.setAttribute("aria-expanded", String(!collapsed));
+          toggle.title = collapsed ? "目次を開く" : "目次を閉じる";
+        }
+        toggle.addEventListener("click", function () {
+          setCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+        });
+        if (window.matchMedia("(max-width: 900px)").matches) setCollapsed(true);
+
+        /* ---------- コードのハイライト（キーワード・文字列・コメント・数値・関数名の 5 種類だけ） ---------- */
+        var HASH =
+          /^(sh|bash|zsh|shell|console|python|py|yaml|yml|toml|ps1|powershell|pwsh|ruby|rb|dockerfile|makefile|r|conf|ini|env)$/;
+        var SLASH =
+          /^(js|javascript|ts|typescript|jsx|tsx|mjs|cjs|java|c|cpp|cs|csharp|go|rust|rs|kotlin|kt|swift|php|css|scss|less|json5|jsonc|dart|scala|groovy|gradle)$/;
+        var DASH = /^(sql|lua|haskell|hs)$/;
+        var MARKUP = /^(html|xml|svg|vue|xhtml)$/;
+        var KW = (
+          "abstract and as assert async await break case catch class const continue def default defer del delete do elif " +
+          "else enum except export extends false final finally fn for foreach from func function go if impl implements import in " +
+          "instanceof interface is lambda let match mod module mut namespace new nil None none not null of or package pass private " +
+          "protected pub public raise readonly return self Self static struct super switch this throw throws trait true True False " +
+          "try type typeof undefined unless until use using val var void when where while with yield param fi then done esac " +
+          "echo export local function begin end process"
+        ).split(" ");
+        var SQLKW = (
+          "select from where and or not insert into values update set delete create table alter drop index view join " +
+          "left right inner outer full on group by order having limit offset as distinct union all case when then else end " +
+          "primary key foreign references null is in exists between like default unique with returning begin commit rollback"
+        ).split(" ");
+        var kwSet = {};
+        KW.forEach(function (k) {
+          kwSet[k] = true;
+        });
+        var sqlSet = {};
+        SQLKW.forEach(function (k) {
+          sqlSet[k] = true;
+        });
+
+        function esc(s) {
+          return s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+        function span(cls, s) {
+          return '<span class="' + cls + '">' + esc(s) + "</span>";
+        }
+
+        function highlight(text, lang) {
+          if (lang === "diff") {
+            return text
+              .split("\n")
+              .map(function (line) {
+                if (/^\+(?!\+\+)/.test(line)) return span("tok-add", line);
+                if (/^-(?!--)/.test(line)) return span("tok-del", line);
+                if (/^@@/.test(line)) return span("tok-f", line);
+                return esc(line);
+              })
+              .join("\n");
+          }
+          var parts = [];
+          if (MARKUP.test(lang)) parts.push("<!--[\\s\\S]*?-->");
+          if (SLASH.test(lang))
+            parts.push("\\/\\*[\\s\\S]*?\\*\\/", "\\/\\/[^\\n]*");
+          if (HASH.test(lang)) parts.push("(?:^|(?<=\\s))#[^\\n]*");
+          if (DASH.test(lang)) parts.push("--[^\\n]*");
+          parts.push('"(?:\\\\.|[^"\\\\\\n])*"', "'(?:\\\\.|[^'\\\\\\n])*'");
+          if (
+            /^(js|javascript|ts|typescript|jsx|tsx|mjs|cjs|sh|bash|zsh|shell|go)$/.test(
+              lang,
+            )
+          )
+            parts.push("`(?:\\\\.|[^`\\\\])*`");
+          if (MARKUP.test(lang)) parts.push("<\\/?[A-Za-z][\\w:.-]*", "\\/?>");
+          parts.push("\\b\\d+(?:\\.\\d+)?\\b", "[A-Za-z_$][\\w$]*");
+          var re = new RegExp(parts.join("|"), "gm");
+          var out = "",
+            last = 0,
+            m;
+          while ((m = re.exec(text)) !== null) {
+            if (m[0] === "") {
+              re.lastIndex++;
+              continue;
+            }
+            out += esc(text.slice(last, m.index));
+            var t = m[0],
+              c = t.charAt(0);
+            if (
+              t.indexOf("<!--") === 0 ||
+              t.indexOf("/*") === 0 ||
+              t.indexOf("//") === 0 ||
+              c === "#" ||
+              t.indexOf("--") === 0
+            )
+              out += span("tok-c", t);
+            else if (c === '"' || c === "'" || c === "`")
+              out += span("tok-s", t);
+            else if (c === "<" || t === ">" || t === "/>")
+              out += span("tok-k", t);
+            else if (/^\d/.test(t)) out += span("tok-n", t);
+            else if (lang === "sql" ? sqlSet[t.toLowerCase()] : kwSet[t])
+              out += span("tok-k", t);
+            else if (/^\s*\(/.test(text.slice(re.lastIndex, re.lastIndex + 3)))
+              out += span("tok-f", t);
+            else out += esc(t);
+            last = re.lastIndex;
+          }
+          return out + esc(text.slice(last));
+        }
+
+        var ICON_COPY =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+        var ICON_WRAP =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h15a3 3 0 0 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg>';
+
+        function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext)
+            return navigator.clipboard.writeText(text);
+          return new Promise(function (resolve, reject) {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy") ? resolve() : reject();
+            } catch (e) {
+              reject(e);
+            }
+            document.body.removeChild(ta);
+          });
+        }
+
+        Array.prototype.forEach.call(
+          guide.querySelectorAll("pre > code"),
+          function (code) {
+            var pre = code.parentElement;
+            var m = (code.className || "").match(/language-([\w+-]+)/);
+            var lang = m ? m[1].toLowerCase() : "";
+            var raw = code.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+            if (
+              lang &&
+              lang !== "text" &&
+              lang !== "plaintext" &&
+              !code.querySelector("span")
+            )
+              code.innerHTML = highlight(raw, lang);
+            else if (!code.querySelector("span")) code.textContent = raw;
+
+            var body = document.createElement("div");
+            body.className = "code-block-body";
+            pre.parentNode.insertBefore(body, pre);
+            body.appendChild(pre);
+
+            var tools = document.createElement("div");
+            tools.className = "code-tools";
+            var wrapBtn = document.createElement("button");
+            wrapBtn.type = "button";
+            wrapBtn.className = "code-tool";
+            wrapBtn.title = "右端で折り返す";
+            wrapBtn.innerHTML = ICON_WRAP;
+            wrapBtn.addEventListener("click", function () {
+              pre.classList.toggle("wrap");
+            });
+            var copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "code-tool";
+            copyBtn.title = "コピーする";
+            copyBtn.innerHTML = ICON_COPY;
+            copyBtn.addEventListener("click", function () {
+              copyText(code.textContent).then(
+                function () {
+                  toast(body, "コピーしました");
+                },
+                function () {
+                  toast(body, "コピーできませんでした");
+                },
+              );
+            });
+            tools.appendChild(wrapBtn);
+            tools.appendChild(copyBtn);
+            body.appendChild(tools);
+          },
+        );
+
+        function toast(host, msg) {
+          var t = document.createElement("div");
+          t.className = "code-toast";
+          t.textContent = msg;
+          host.appendChild(t);
+          setTimeout(function () {
+            host.removeChild(t);
+          }, 1400);
+        }
+      })();
+    </script>
+  </body>
+</html>
