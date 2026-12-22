@@ -328,6 +328,14 @@
         line-height: 1.4;
         color: var(--ink);
       }
+      .sidebar-item.sub2 {
+        margin: 1px 0;
+        padding: 3px 8px;
+        font-size: 12.3px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--ink-muted);
+      }
       .sidebar-item.has-active {
         color: var(--nav-active-ink);
       }
@@ -1206,17 +1214,19 @@
 
         /* ---------- 目次 ---------- */
         var heads = Array.prototype.filter.call(
-          guide.querySelectorAll("h2, h3"),
+          guide.querySelectorAll("h2, h3, h4"),
           function (h) {
             return !h.closest("details, aside, figure, .no-toc");
           },
         );
-        /* items: { head, link, parent（h3 のとき親の h2 のリンク）, list（h3 を囲む .sidebar-sublist） } */
+        var LEVEL = { H2: 0, H3: 1, H4: 2 };
+        var SUB_CLASS = ["", "sub", "sub2"];
+        /* items: { head, link, ancestorLinks（祖先見出しのリンク）, ancestorLists（祖先を囲む .sidebar-sublist） } */
         var items = [];
         var seq = 0;
-        var parentLink = null,
-          sublist = null;
         var navFrag = document.createDocumentFragment();
+        /* stack[level]: その階層で直近に作った { link, list（子を囲む .sidebar-sublist。まだ無ければ null）, container（link 自身の親要素） } */
+        var stack = [];
         heads.forEach(function (h) {
           if (!h.id) {
             do {
@@ -1224,33 +1234,51 @@
             } while (document.getElementById("sec-" + seq));
             h.id = "sec-" + seq;
           }
-          var isSub = h.tagName === "H3";
-          if (!isSub) {
-            sublist = null;
+          var level = LEVEL[h.tagName];
+          /* 見出しが h2 を経ずに h3/h4 から始まるなど、階層が崩れている場合は最上位扱いにする */
+          while (level > 0 && !stack[level - 1]) level--;
+          stack.length = level;
+
+          var container;
+          if (level === 0) {
+            container = navFrag;
             if (h.dataset.navGroup) {
               var g = document.createElement("div");
               g.className = "sidebar-group-title";
               g.textContent = h.dataset.navGroup;
               navFrag.appendChild(g);
             }
-          } else if (!sublist) {
-            /* 続けて並ぶ h3 のリンクを 1 つのブロックにまとめる */
-            sublist = document.createElement("div");
-            sublist.className = "sidebar-sublist";
-            navFrag.appendChild(sublist);
+          } else {
+            var parent = stack[level - 1];
+            if (!parent.list) {
+              /* 続けて並ぶ同階層のリンクを 1 つのブロックにまとめる */
+              parent.list = document.createElement("div");
+              parent.list.className = "sidebar-sublist";
+              parent.container.appendChild(parent.list);
+            }
+            container = parent.list;
           }
+
           var a = document.createElement("a");
           a.href = "#" + h.id;
-          a.className = "sidebar-item" + (isSub ? " sub" : "");
+          a.className = "sidebar-item" + (SUB_CLASS[level] ? " " + SUB_CLASS[level] : "");
           a.textContent = h.dataset.navLabel || h.textContent.trim();
-          (isSub ? sublist : navFrag).appendChild(a);
+          container.appendChild(a);
+
+          var ancestorLinks = [],
+            ancestorLists = [];
+          for (var i = 0; i < level; i++) {
+            ancestorLinks.push(stack[i].link);
+            ancestorLists.push(stack[i].list);
+          }
           items.push({
             head: h,
             link: a,
-            parent: isSub ? parentLink : null,
-            list: isSub ? sublist : null,
+            ancestorLinks: ancestorLinks,
+            ancestorLists: ancestorLists,
           });
-          if (!isSub) parentLink = a;
+
+          stack[level] = { link: a, list: null, container: container };
         });
         nav.appendChild(navFrag);
 
@@ -1278,13 +1306,21 @@
           if (cur === current) return;
           if (current) {
             current.link.classList.remove("active");
-            if (current.parent) current.parent.classList.remove("has-active");
-            if (current.list) current.list.classList.remove("has-active");
+            current.ancestorLinks.forEach(function (l) {
+              l.classList.remove("has-active");
+            });
+            current.ancestorLists.forEach(function (l) {
+              l.classList.remove("has-active");
+            });
           }
           cur.link.classList.add("active");
-          /* h3 を表示しているときは、親の h2 とブロックの縦線も強調する */
-          if (cur.parent) cur.parent.classList.add("has-active");
-          if (cur.list) cur.list.classList.add("has-active");
+          /* h3・h4 を表示しているときは、祖先の見出しとブロックの縦線も強調する */
+          cur.ancestorLinks.forEach(function (l) {
+            l.classList.add("has-active");
+          });
+          cur.ancestorLists.forEach(function (l) {
+            l.classList.add("has-active");
+          });
           current = cur;
           /* 左ペインの中だけをスクロールして、選択中の項目を見える位置に置く */
           var top = cur.link.offsetTop,
