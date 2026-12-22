@@ -240,7 +240,7 @@
         min-height: calc(100vh - var(--header-h));
       }
 
-      /* 左ペイン（目次）。中身は末尾の script が h2/h3 から作る */
+      /* 左ペイン（目次）。中身は末尾の script が h2/h3/h4 から作る */
       .sidebar {
         position: sticky;
         top: var(--header-h);
@@ -281,7 +281,7 @@
         color: var(--ink);
         text-transform: uppercase;
       }
-      /* 目次の階層: グループ見出し（区切り線） > h2（太字） > h3（縦線付きのブロック） */
+      /* 目次の階層: グループ見出し（区切り線） > h2（太字） > h3/h4（縦線付きのブロック） */
       .sidebar-group-title {
         margin: 16px 0 6px;
         padding: 12px 8px 0;
@@ -1175,7 +1175,7 @@
         </button>
         <nav class="sidebar-nav" aria-label="目次">
           <div class="sidebar-title">目次</div>
-          <!-- ここは script が本文の h2/h3 から作る。手で書かない -->
+          <!-- ここは script が本文の h2/h3/h4 から作る。手で書かない -->
         </nav>
       </aside>
 
