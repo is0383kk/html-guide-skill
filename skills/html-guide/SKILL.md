@@ -72,7 +72,7 @@ CSS と script はそのまま残す。
 | `{{UPDATED}}` | 「2026-12-14 更新」のような更新日。不要なら `<span class="site-meta">` ごと消す |
 | `{{LEAD}}` | リード文（1〜2 文） |
 | `{{SUMMARY}}` | リード直下の情報パネルの中身（`<p>` を 1〜3 個） |
-| `{{SECTION_ID}}` `{{SECTION_TITLE}}` `{{BODY}}` | 本文の書き方の見本。実際の本文に置き換える |
+| `{{SECTION_ID}}` `{{SECTION_TITLE}}` `{{SUBSECTION_ID}}` `{{SUBSECTION_TITLE}}` `{{SUBSUBSECTION_ID}}` `{{SUBSUBSECTION_TITLE}}` `{{BODY}}` | 本文の書き方の見本（`h2`・`h3`・`h4` の見出しと本文）。実際の本文に置き換える |
 | `{{FOOTER}}` | 作成者・出典・問い合わせ先など。不要なら `<footer>` ごと消す |
 
 ### 5. 本文を書く
