@@ -1495,34 +1495,9 @@
           return out + esc(text.slice(last));
         }
 
-        var ICON_COPY =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
-        var ICON_WRAP =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h15a3 3 0 0 1 0 6h-4"/><path d="M16 16l-2 2 2 2"/><path d="M3 18h7"/></svg>';
-
-        function copyText(text) {
-          if (navigator.clipboard && window.isSecureContext)
-            return navigator.clipboard.writeText(text);
-          return new Promise(function (resolve, reject) {
-            var ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-              document.execCommand("copy") ? resolve() : reject();
-            } catch (e) {
-              reject(e);
-            }
-            document.body.removeChild(ta);
-          });
-        }
-
         Array.prototype.forEach.call(
           guide.querySelectorAll("pre > code"),
           function (code) {
-            var pre = code.parentElement;
             var m = (code.className || "").match(/language-([\w+-]+)/);
             var lang = m ? m[1].toLowerCase() : "";
             var raw = code.textContent.replace(/^\n/, "").replace(/\s+$/, "");
@@ -1534,52 +1509,8 @@
             )
               code.innerHTML = highlight(raw, lang);
             else if (!code.querySelector("span")) code.textContent = raw;
-
-            var body = document.createElement("div");
-            body.className = "code-block-body";
-            pre.parentNode.insertBefore(body, pre);
-            body.appendChild(pre);
-
-            var tools = document.createElement("div");
-            tools.className = "code-tools";
-            var wrapBtn = document.createElement("button");
-            wrapBtn.type = "button";
-            wrapBtn.className = "code-tool";
-            wrapBtn.title = "右端で折り返す";
-            wrapBtn.innerHTML = ICON_WRAP;
-            wrapBtn.addEventListener("click", function () {
-              pre.classList.toggle("wrap");
-            });
-            var copyBtn = document.createElement("button");
-            copyBtn.type = "button";
-            copyBtn.className = "code-tool";
-            copyBtn.title = "コピーする";
-            copyBtn.innerHTML = ICON_COPY;
-            copyBtn.addEventListener("click", function () {
-              copyText(code.textContent).then(
-                function () {
-                  toast(body, "コピーしました");
-                },
-                function () {
-                  toast(body, "コピーできませんでした");
-                },
-              );
-            });
-            tools.appendChild(wrapBtn);
-            tools.appendChild(copyBtn);
-            body.appendChild(tools);
           },
         );
-
-        function toast(host, msg) {
-          var t = document.createElement("div");
-          t.className = "code-toast";
-          t.textContent = msg;
-          host.appendChild(t);
-          setTimeout(function () {
-            host.removeChild(t);
-          }, 1400);
-        }
       })();
     </script>
   </body>
