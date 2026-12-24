@@ -1026,7 +1026,7 @@
       }
 
       /* ---------- 画面幅が狭いとき ---------- */
-      /* 900px は末尾の script の matchMedia("(max-width: 900px)") と同じ値にすること */
+      /* 900px は末尾の script の window.innerWidth の閾値と同じ値にすること */
       @media (max-width: 900px) {
         :root {
           --sidebar-w: 240px;
@@ -1365,7 +1365,7 @@
           setCollapsed(!document.body.classList.contains("sidebar-collapsed"));
         });
         /* 900px は CSS の @media (max-width: 900px) と同じ値にすること */
-        if (window.matchMedia("(max-width: 900px)").matches) setCollapsed(true);
+        if (window.innerWidth <= 900) setCollapsed(true);
 
         /* ---------- ダーク / ライトの切り替え ---------- */
         var themeToggle = document.getElementById("themeToggle");
@@ -1381,9 +1381,6 @@
             document.documentElement.getAttribute("data-theme") === "dark"
               ? "light"
               : "dark";
-          try {
-            localStorage.setItem("guide-theme", next);
-          } catch (e) {}
           setTheme(next);
         });
 
