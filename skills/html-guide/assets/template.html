@@ -962,6 +962,12 @@
         stroke: var(--accent);
         stroke-width: 1.6;
       }
+      .dg .edge-accent-dash {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 1.6;
+        stroke-dasharray: 5 4;
+      }
       .dg .lifeline {
         fill: none;
         stroke: var(--dg-line-soft);
@@ -1014,6 +1020,40 @@
       }
       .dg .ink-gray {
         fill: var(--dg-ink-gray);
+      }
+
+      /* 図の中の人のアイコン（利用者がすることの箱で使う。<use href="#icon-person">） */
+      .dg .icon-person {
+        fill: var(--dg-ink-soft);
+      }
+
+      /* 図の中に描くコードの見本（成果物の例として、ソースコードの一部を見せるときに使う） */
+      .dg .code-bg {
+        fill: var(--code-bg);
+        stroke: none;
+      }
+      .dg .code-tab {
+        fill: var(--code-tab-bg);
+        stroke: none;
+      }
+      .dg .t-code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        fill: var(--code-ink);
+      }
+      .dg .t-code-tab {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        fill: rgba(255, 255, 255, 0.9);
+      }
+      .dg .tok-c {
+        fill: var(--tok-comment);
+      }
+      .dg .tok-k {
+        fill: var(--tok-keyword);
+      }
+      .dg .tok-f {
+        fill: var(--tok-func);
       }
 
       /* ---------- フッター ---------- */
@@ -1087,7 +1127,7 @@
     </script>
   </head>
   <body>
-    <!-- 図で共有する矢印。図ごとに marker を定義すると id が重複するため、ここで 1 回だけ定義する -->
+    <!-- 図で共有する矢印と人のアイコン。図ごとに marker・symbol を定義すると id が重複するため、ここで 1 回だけ定義する -->
     <svg
       class="dg-defs"
       width="0"
@@ -1127,6 +1167,10 @@
         >
           <polygon points="0 0, 8 3, 0 6" />
         </marker>
+        <symbol id="icon-person" viewBox="0 0 16 16">
+          <circle cx="8" cy="4.5" r="3.5" />
+          <path d="M1.5 16 A6.5 6.5 0 0 1 14.5 16 Z" />
+        </symbol>
       </defs>
     </svg>
 
