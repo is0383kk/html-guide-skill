@@ -11,6 +11,7 @@
       - id が重複している / #リンク・url(#id)・aria-labelledby の参照先がない
       - 外部の CSS・JS・画像・フォント・iframe を読み込んでいる（file:// で開けない・オフラインで崩れる）
       - figure に figcaption がない
+      - <script> の中に <!-- がある（Teams で共有するとページ全体が白くなる。\\u003c!-- と書く）
     WARN（確認して、意図どおりなら残してよい）
       - 見出しのレベルが飛んでいる / h2 に id がない
       - 図番号（.fig-no）が 図1 から順になっていない
@@ -262,6 +263,20 @@ def check(path: Path) -> Report:
             rep.error(n.line, "CSS の @import は使わない")
         for m in re.finditer(r"url\(\s*['\"]?((?:https?:)?//[^)'\"]+)", css):
             rep.error(n.line, f"CSS が外部の URL を読み込んでいる: {m.group(1)}")
+
+    # --- script の中の <!-- ---
+    # Teams は script の中の <!-- を HTML のコメントの始まりとして扱い、ページ全体が白くなる。
+    # 本文の HTML コメントは問題ないので、script の中だけを検査する。
+    for n in nodes:
+        if n.tag != "script" or "<!--" not in n.text:
+            continue
+        for offset, line in enumerate(n.text.split("\n")):
+            if "<!--" in line:
+                rep.error(
+                    n.line + offset,
+                    "<script> の中に <!-- がある（Teams で共有するとページ全体が白くなる。"
+                    "文字列と正規表現では \\u003c!-- と書く）",
+                )
 
     # --- 見出し ---
     prev = 1

@@ -1259,6 +1259,9 @@
 
     <script>
       /* 目次の生成・現在位置の表示・左ペインの開閉・テーマの切り替え・コードブロックの装飾。外部ライブラリは使わない */
+      /* Teams で共有すると、script の中の「\u003c!--」が HTML のコメントの始まりとして扱われ、ページ全体が白くなる。
+         そのため、script の文字列と正規表現では、小なり記号を「\u003c」、コメントの終わりの記号を「--\u003e」と書く（動作は変わらない）。
+         比較演算子の小なり記号はそのままでよい。このコメントにも、コメントの始まりと終わりの記号を書かないこと。 */
       (function () {
         "use strict";
         var guide = document.querySelector(".guide");
@@ -1460,21 +1463,21 @@
         function esc(s) {
           return s
             .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
+            .replace(/\u003c/g, "&lt;")
             .replace(/>/g, "&gt;");
         }
         function span(cls, s) {
-          return '<span class="' + cls + '">' + esc(s) + "</span>";
+          return '\u003cspan class="' + cls + '">' + esc(s) + "\u003c/span>";
         }
 
         var reCache = {};
         function getHighlightRegex(lang) {
           if (reCache[lang]) return reCache[lang];
           var parts = [];
-          if (MARKUP.test(lang)) parts.push("<!--[\\s\\S]*?-->");
+          if (MARKUP.test(lang)) parts.push("\u003c!--[\\s\\S]*?--\u003e");
           if (SLASH.test(lang))
             parts.push("\\/\\*[\\s\\S]*?\\*\\/", "\\/\\/[^\\n]*");
-          if (HASH.test(lang)) parts.push("(?:^|(?<=\\s))#[^\\n]*");
+          if (HASH.test(lang)) parts.push("(?:^|(?\u003c=\\s))#[^\\n]*");
           if (DASH.test(lang)) parts.push("--[^\\n]*");
           parts.push('"(?:\\\\.|[^"\\\\\\n])*"', "'(?:\\\\.|[^'\\\\\\n])*'");
           if (
@@ -1483,7 +1486,7 @@
             )
           )
             parts.push("`(?:\\\\.|[^`\\\\])*`");
-          if (MARKUP.test(lang)) parts.push("<\\/?[A-Za-z][\\w:.-]*", "\\/?>");
+          if (MARKUP.test(lang)) parts.push("\u003c\\/?[A-Za-z][\\w:.-]*", "\\/?>");
           parts.push("\\b\\d+(?:\\.\\d+)?\\b", "[A-Za-z_$][\\w$]*");
           reCache[lang] = new RegExp(parts.join("|"), "gm");
           return reCache[lang];
@@ -1514,7 +1517,7 @@
             var t = m[0],
               c = t.charAt(0);
             if (
-              t.indexOf("<!--") === 0 ||
+              t.indexOf("\u003c!--") === 0 ||
               t.indexOf("/*") === 0 ||
               t.indexOf("//") === 0 ||
               c === "#" ||
@@ -1523,7 +1526,7 @@
               out += span("tok-c", t);
             else if (c === '"' || c === "'" || c === "`")
               out += span("tok-s", t);
-            else if (c === "<" || t === ">" || t === "/>")
+            else if (c === "\u003c" || t === ">" || t === "/>")
               out += span("tok-k", t);
             else if (/^\d/.test(t)) out += span("tok-n", t);
             else if (lang === "sql" ? sqlSet[t.toLowerCase()] : kwSet[t])
